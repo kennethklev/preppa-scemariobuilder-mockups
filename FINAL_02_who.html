@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Preppa - Who?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :root {
+            --color-background: #FAFAF9;
+            --color-surface: #FFFFFF;
+            --color-primary: #D97706;
+            --color-primary-light: #FEF3C7;
+            --color-primary-ultra-light: #FFFBEB;
+            --color-text-primary: #1C1917;
+            --color-text-secondary: #57534E;
+            --color-text-tertiary: #A8A29E;
+            --color-border: #E7E5E4;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.05);
+            --font-display: 'Merriweather', Georgia, serif;
+            --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --space-xs: 8px;
+            --space-sm: 12px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&display=swap');
+
+        body {
+            font-family: var(--font-body);
+            background: var(--color-background);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: var(--space-lg);
+        }
+
+        .phone-frame {
+            width: 393px;
+            height: 852px;
+            background: var(--color-surface);
+            border-radius: 48px;
+            box-shadow: 0 0 0 14px #1C1917, 0 50px 100px -20px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .dynamic-island {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 126px;
+            height: 37px;
+            background: #000000;
+            border-radius: 20px;
+            z-index: 1000;
+        }
+
+        .screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--color-background);
+        }
+
+        .header {
+            padding: 64px 24px 16px 24px;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .back-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 150ms;
+        }
+
+        .back-button:hover {
+            background: var(--color-border);
+            transform: translateX(-2px);
+        }
+
+        .step-indicator {
+            flex: 1;
+        }
+
+        .step-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .step-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-top: 4px;
+        }
+
+        .content {
+            flex: 1;
+            padding: var(--space-xl) var(--space-lg);
+            overflow-y: auto;
+        }
+
+        /* Name Section */
+        .question-section {
+            margin-bottom: var(--space-xl);
+        }
+
+        .question-title {
+            font-family: var(--font-display);
+            font-size: 26px;
+            font-weight: 400;
+            line-height: 1.3;
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-md);
+            letter-spacing: -0.02em;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: var(--space-md);
+            background: var(--color-surface);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: 18px;
+            font-family: var(--font-body);
+            color: var(--color-text-primary);
+            transition: all var(--transition-base);
+            margin-bottom: var(--space-sm);
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.1);
+        }
+
+        .name-input::placeholder {
+            color: var(--color-text-tertiary);
+        }
+
+        /* Default name suggestions */
+        .name-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-xs);
+        }
+
+        .name-chip {
+            padding: 8px 14px;
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-border);
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .name-chip:hover {
+            border-color: var(--color-primary);
+            background: var(--color-primary-ultra-light);
+            color: var(--color-primary);
+        }
+
+        .name-chip:active {
+            transform: scale(0.95);
+        }
+
+        /* Role Section */
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-md);
+        }
+
+        .role-card {
+            padding: var(--space-xl) var(--space-md);
+            background: var(--color-surface);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .role-card:hover {
+            border-color: var(--color-primary);
+            background: var(--color-primary-ultra-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .role-card.selected {
+            border-color: var(--color-primary);
+            background: var(--color-primary-ultra-light);
+            box-shadow: 0 0 0 4px var(--color-primary-light);
+        }
+
+        .role-icon {
+            font-size: 48px;
+            line-height: 1;
+        }
+
+        .role-label {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        /* Action area */
+        .action-area {
+            padding: var(--space-lg);
+            background: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .next-button {
+            width: 100%;
+            padding: 18px 24px;
+            background: var(--color-text-tertiary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 17px;
+            font-weight: 600;
+            cursor: not-allowed;
+            opacity: 0.5;
+            transition: all var(--transition-base);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xs);
+        }
+
+        .next-button.active {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #B45309 100%);
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            opacity: 1;
+        }
+
+        .next-button.active:hover {
+            transform: translateY(-2px);
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--color-border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 20%;
+            background: linear-gradient(90deg, var(--color-primary) 0%, #B45309 100%);
+            transition: width var(--transition-base);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .role-card {
+            animation: fadeIn 0.4s ease-out backwards;
+        }
+
+        .role-card:nth-child(1) { animation-delay: 0.05s; }
+        .role-card:nth-child(2) { animation-delay: 0.1s; }
+        .role-card:nth-child(3) { animation-delay: 0.15s; }
+        .role-card:nth-child(4) { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="dynamic-island"></div>
+        
+        <div class="screen">
+            <div class="header">
+                <button class="back-button">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <div class="step-indicator">
+                    <div class="step-label">Step 2 of 7</div>
+                    <div class="step-title">Who?</div>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- Name Section -->
+                <div class="question-section">
+                    <h1 class="question-title">
+                        Who do you need to talk to?
+                    </h1>
+                    
+                    <input 
+                        type="text" 
+                        class="name-input" 
+                        id="nameInput"
+                        placeholder="Enter their name..."
+                        maxlength="50"
+                        autofocus
+                    />
+
+                    <div class="name-suggestions">
+                        <div class="name-chip" data-name="Alex">Alex</div>
+                        <div class="name-chip" data-name="Maria">Maria</div>
+                        <div class="name-chip" data-name="James">James</div>
+                        <div class="name-chip" data-name="Sarah">Sarah</div>
+                        <div class="name-chip" data-name="Michael">Michael</div>
+                    </div>
+                </div>
+
+                <!-- Role Section -->
+                <div class="question-section">
+                    <h1 class="question-title">
+                        What's your relationship?
+                    </h1>
+                    
+                    <div class="role-grid">
+                        <div class="role-card" data-role="direct_report">
+                            <div class="role-icon">👥</div>
+                            <div class="role-label">Direct report</div>
+                        </div>
+
+                        <div class="role-card" data-role="peer">
+                            <div class="role-icon">🤝</div>
+                            <div class="role-label">Peer</div>
+                        </div>
+
+                        <div class="role-card" data-role="manager">
+                            <div class="role-icon">⬆️</div>
+                            <div class="role-label">Manager</div>
+                        </div>
+
+                        <div class="role-card" data-role="client">
+                            <div class="role-icon">👤</div>
+                            <div class="role-label">Client</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-area">
+                <button class="next-button" id="nextButton" disabled>
+                    <span>Next</span>
+                    <span>→</span>
+                </button>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const nameInput = document.getElementById('nameInput');
+        const nameChips = document.querySelectorAll('.name-chip');
+        const roleCards = document.querySelectorAll('.role-card');
+        const nextButton = document.getElementById('nextButton');
+
+        let selectedName = '';
+        let selectedRole = null;
+
+        // Name input
+        nameInput.addEventListener('input', function() {
+            selectedName = this.value.trim();
+            updateNextButton();
+        });
+
+        // Name chip selection
+        nameChips.forEach(chip => {
+            chip.addEventListener('click', function() {
+                const name = this.dataset.name;
+                nameInput.value = name;
+                selectedName = name;
+                updateNextButton();
+            });
+        });
+
+        // Role selection
+        roleCards.forEach(card => {
+            card.addEventListener('click', function() {
+                roleCards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedRole = this.dataset.role;
+                updateNextButton();
+            });
+        });
+
+        // Update next button state
+        function updateNextButton() {
+            if (selectedName && selectedRole) {
+                nextButton.classList.add('active');
+                nextButton.disabled = false;
+            } else {
+                nextButton.classList.remove('active');
+                nextButton.disabled = true;
+            }
+        }
+
+        // Next button click
+        nextButton.addEventListener('click', function() {
+            if (this.classList.contains('active')) {
+                console.log('Name:', selectedName);
+                console.log('Role:', selectedRole);
+                console.log('Navigate to: Issue Type');
+            }
+        });
+
+        // Enter key submit
+        nameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && selectedName && selectedRole) {
+                nextButton.click();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Preppa - Issue Type (Revised)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :root {
+            --color-background: #FAFAF9;
+            --color-surface: #FFFFFF;
+            --color-primary: #D97706;
+            --color-primary-light: #FEF3C7;
+            --color-primary-ultra-light: #FFFBEB;
+            --color-text-primary: #1C1917;
+            --color-text-secondary: #57534E;
+            --color-text-tertiary: #A8A29E;
+            --color-border: #E7E5E4;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.05);
+            --font-display: 'Merriweather', Georgia, serif;
+            --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --space-xs: 8px;
+            --space-sm: 12px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&display=swap');
+
+        body {
+            font-family: var(--font-body);
+            background: var(--color-background);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: var(--space-lg);
+        }
+
+        .phone-frame {
+            width: 393px;
+            height: 852px;
+            background: var(--color-surface);
+            border-radius: 48px;
+            box-shadow: 0 0 0 14px #1C1917, 0 50px 100px -20px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .dynamic-island {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 126px;
+            height: 37px;
+            background: #000000;
+            border-radius: 20px;
+            z-index: 1000;
+        }
+
+        .screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--color-background);
+        }
+
+        .header {
+            padding: 64px 24px 16px 24px;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .back-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 150ms;
+        }
+
+        .back-button:hover {
+            background: var(--color-border);
+            transform: translateX(-2px);
+        }
+
+        .step-indicator {
+            flex: 1;
+        }
+
+        .step-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .step-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-top: 4px;
+        }
+
+        .content {
+            flex: 1;
+            padding: var(--space-xl) var(--space-lg);
+            overflow-y: auto;
+        }
+
+        .question-title {
+            font-family: var(--font-display);
+            font-size: 26px;
+            font-weight: 400;
+            line-height: 1.3;
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-xl);
+            letter-spacing: -0.02em;
+        }
+
+        /* Issue groups */
+        .issue-groups {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .issue-group {
+            background: var(--color-surface);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: all var(--transition-base);
+        }
+
+        .group-header {
+            padding: var(--space-md);
+            background: var(--color-background);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .group-header:hover {
+            background: var(--color-primary-ultra-light);
+        }
+
+        .group-icon {
+            font-size: 24px;
+        }
+
+        .group-title {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .expand-icon {
+            font-size: 20px;
+            color: var(--color-text-tertiary);
+            transition: transform var(--transition-base);
+        }
+
+        .issue-group.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        .group-items {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height var(--transition-base);
+        }
+
+        .issue-group.expanded .group-items {
+            max-height: 500px;
+        }
+
+        .issue-item {
+            padding: var(--space-md) var(--space-md) var(--space-md) 48px;
+            border-bottom: 1px solid var(--color-border);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            position: relative;
+        }
+
+        .issue-item:last-child {
+            border-bottom: none;
+        }
+
+        .issue-item::before {
+            content: '';
+            position: absolute;
+            left: var(--space-md);
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--color-border);
+            border-radius: 50%;
+            background: var(--color-surface);
+            transition: all var(--transition-base);
+        }
+
+        .issue-item:hover {
+            background: var(--color-primary-ultra-light);
+        }
+
+        .issue-item.selected {
+            background: var(--color-primary-ultra-light);
+        }
+
+        .issue-item.selected::before {
+            border-color: var(--color-primary);
+            background: var(--color-primary);
+            box-shadow: inset 0 0 0 3px white;
+        }
+
+        .issue-text {
+            font-size: 15px;
+            color: var(--color-text-primary);
+            font-weight: 500;
+        }
+
+        /* Action area */
+        .action-area {
+            padding: var(--space-lg);
+            background: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .next-button {
+            width: 100%;
+            padding: 18px 24px;
+            background: var(--color-text-tertiary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 17px;
+            font-weight: 600;
+            cursor: not-allowed;
+            opacity: 0.5;
+            transition: all var(--transition-base);
+        }
+
+        .next-button.active {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #B45309 100%);
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            opacity: 1;
+        }
+
+        .next-button.active:hover {
+            transform: translateY(-2px);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .issue-group {
+            animation: slideIn 0.4s ease-out backwards;
+        }
+
+        .issue-group:nth-child(1) { animation-delay: 0.05s; }
+        .issue-group:nth-child(2) { animation-delay: 0.1s; }
+        .issue-group:nth-child(3) { animation-delay: 0.15s; }
+        .issue-group:nth-child(4) { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="dynamic-island"></div>
+        
+        <div class="screen">
+            <div class="header">
+                <button class="back-button">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <div class="step-indicator">
+                    <div class="step-label">Step 3 of 6</div>
+                    <div class="step-title">Type of issue</div>
+                </div>
+            </div>
+
+            <div class="content">
+                <h1 class="question-title">
+                    What type of issue do you need to address?
+                </h1>
+
+                <div class="issue-groups">
+                    <!-- Performance Issues -->
+                    <div class="issue-group" data-group="performance">
+                        <div class="group-header">
+                            <span class="group-icon">⏰</span>
+                            <span class="group-title">Performance Issue</span>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="group-items">
+                            <div class="issue-item" data-issue="work_output">
+                                <div class="issue-text">Work output</div>
+                            </div>
+                            <div class="issue-item" data-issue="missed_deadlines">
+                                <div class="issue-text">Missed deadlines</div>
+                            </div>
+                            <div class="issue-item" data-issue="quality_structure">
+                                <div class="issue-text">Quality issues - Structure</div>
+                            </div>
+                            <div class="issue-item" data-issue="quality_audience">
+                                <div class="issue-text">Quality issues - Audience misfit</div>
+                            </div>
+                            <div class="issue-item" data-issue="quality_accuracy">
+                                <div class="issue-text">Quality issues - Accuracy & errors</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Behavioral Issues -->
+                    <div class="issue-group" data-group="behavioral">
+                        <div class="group-header">
+                            <span class="group-icon">👥</span>
+                            <span class="group-title">Behavioral Issue</span>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="group-items">
+                            <div class="issue-item" data-issue="problematic_behavior">
+                                <div class="issue-text">Problematic behavior</div>
+                            </div>
+                            <div class="issue-item" data-issue="attitude_issues">
+                                <div class="issue-text">Attitude issues</div>
+                            </div>
+                            <div class="issue-item" data-issue="misconduct">
+                                <div class="issue-text">Misconduct</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Policy/Compliance -->
+                    <div class="issue-group" data-group="compliance">
+                        <div class="group-header">
+                            <span class="group-icon">📋</span>
+                            <span class="group-title">Policy / Compliance</span>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="group-items">
+                            <div class="issue-item" data-issue="policy_violation">
+                                <div class="issue-text">Policy violation</div>
+                            </div>
+                            <div class="issue-item" data-issue="procedure_breach">
+                                <div class="issue-text">Procedure not followed</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Unidentified Concerns -->
+                    <div class="issue-group" data-group="unidentified">
+                        <div class="group-header">
+                            <span class="group-icon">🤔</span>
+                            <span class="group-title">Unidentified Concerns</span>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="group-items">
+                            <div class="issue-item" data-issue="avoided_topics">
+                                <div class="issue-text">Avoided topics</div>
+                            </div>
+                            <div class="issue-item" data-issue="unspoken_emotions">
+                                <div class="issue-text">Unspoken emotions</div>
+                            </div>
+                            <div class="issue-item" data-issue="hidden_constraints">
+                                <div class="issue-text">Hidden constraints</div>
+                            </div>
+                            <div class="issue-item" data-issue="diffuse_discomfort">
+                                <div class="issue-text">Diffuse discomfort</div>
+                            </div>
+                            <div class="issue-item" data-issue="unarticulated_expectations">
+                                <div class="issue-text">Unarticulated expectations</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-area">
+                <button class="next-button" id="nextButton" disabled>
+                    <span>Next</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const groups = document.querySelectorAll('.issue-group');
+        const items = document.querySelectorAll('.issue-item');
+        const nextButton = document.getElementById('nextButton');
+        let selectedIssue = null;
+
+        // Toggle group expansion
+        groups.forEach(group => {
+            const header = group.querySelector('.group-header');
+            header.addEventListener('click', function() {
+                group.classList.toggle('expanded');
+            });
+        });
+
+        // Select issue
+        items.forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                items.forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedIssue = this.dataset.issue;
+                
+                nextButton.classList.add('active');
+                nextButton.disabled = false;
+            });
+        });
+
+        nextButton.addEventListener('click', function() {
+            if (this.classList.contains('active')) {
+                console.log('Selected issue:', selectedIssue);
+                console.log('Navigate to Issue Clarification');
+            }
+        });
+    </script>
+</body>
+</html>
